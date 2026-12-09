@@ -8,6 +8,12 @@ from client import local_train
 from server import fedavg, evaluate
 
 cfg = yaml.safe_load(open("config.yaml"))
+import argparse
+parser = argparse.ArgumentParser()
+parser.add_argument("--alpha", type=float, default=None)
+args = parser.parse_args()
+if args.alpha is not None:
+    cfg["dirichlet_alpha"] = args.alpha
 torch.manual_seed(cfg["seed"]); np.random.seed(cfg["seed"])
 device = "cuda" if torch.cuda.is_available() else "cpu"
 
@@ -36,3 +42,7 @@ for rnd in range(1, cfg["rounds"] + 1):
     acc = evaluate(global_model, test_loader, device)
     history.append(acc)
     print(f"round {rnd:02d} | accuracy {acc:.4f}")
+
+import pandas as pd
+pd.DataFrame({"round": range(1, len(history) + 1), "accuracy": history}).to_csv(
+f"results_alpha{cfg['dirichlet_alpha']}.csv", index=False)
