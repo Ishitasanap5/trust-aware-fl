@@ -3,7 +3,9 @@ import torch
 from torch.utils.data import DataLoader
 from torch.nn.utils import parameters_to_vector
 
-def local_train(global_model, dataset, cfg, device):
+from attacks import poison_labels
+
+def local_train(global_model, dataset, cfg, device, flip_labels=False):
     model = copy.deepcopy(global_model).to(device)      # client gets its own copy
     model.train()
     start = parameters_to_vector(model.parameters()).detach().clone()
@@ -15,9 +17,11 @@ def local_train(global_model, dataset, cfg, device):
     for _ in range(cfg["local_epochs"]):
         for x, y in loader:
             x, y = x.to(device), y.to(device)
+            if flip_labels:
+                y = poison_labels(y)                    # data poisoning 
             opt.zero_grad()
-            loss_fn(model(x), y).backward()   # work out how to change weights
-            opt.step()                        # change them
+            loss_fn(model(x), y).backward()
+            opt.step()
 
     end = parameters_to_vector(model.parameters()).detach()
-    return end - start                         # the delta: one flat vector
+    return end - start                                 

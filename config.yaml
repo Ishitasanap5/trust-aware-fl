@@ -1,8 +1,21 @@
-seed: 42
-n_clients: 20
+seed: 42 #controls randomness
+n_clients: 20 
 clients_per_round: 10
 rounds: 30
-local_epochs: 1
-batch_size: 32
-lr: 0.01
-dirichlet_alpha: 0.5
+local_epochs: 1 #one pass through client dataset
+batch_size: 32 # no of images proccesss at time
+lr: 0.01 # how big of a step model takes while updating
+dirichlet_alpha: 0.5 #controls how unevenly the MNIST dataset is distributed among the clients. 0.5 = 	Moderately uneven
+
+#Attack Configuration
+
+attack: none              
+attack_fraction: 0.2    #20% of the participating clients are considered attackers  
+scale_factor: 10  #controls the strength of a scaling attack        
+osc_honest_rounds: 3   #specifies how many consecutive honest rounds are considered honest before switching to an attack period.   
+osc_attack_rounds: 2      
+osc_base: sign_flip   
+
+defense: fedavg           # fedavg | median | trimmed_mean | krum
+trim_ratio: 0.2           # trimmed mean: cut 20% from each end (2 of 10 clients)
+krum_f: 2                 # Krum: how many attackers it assumes per round
